@@ -2,7 +2,7 @@ name: 01 Hello Actions
  
 on:
   push:
-  workflow_dispatch:
+  workflw_dispatch:
  
 jobs:
   hello:

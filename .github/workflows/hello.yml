@@ -32,4 +32,13 @@ jobs:
         with:
           context: ./frontend-app
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_frontend:latest                         
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_frontend:latest
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: launch
+        run: |
+          docker-compose -f docker-compose.yml up -d

@@ -40,6 +40,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
       - name: stop existing containers
-        run: docker-compose down
+        run: docker compose down
       - name: start containers
-        run: docker-compose -f docker-compose.yml up -d
+        run: docker compose up -d

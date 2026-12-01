@@ -1,54 +1,35 @@
-name: Triggers and flow
+name: build , push and launch
 on:
   push:
-    branches: [main]
-    paths:
-      - "course-app/**"
-      - "student-app/**"
-      - "frontend-app/**"
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      service:
-        description: Service to build
-        type: choice
-        options: [all, course-app, student-app, frontend-app]
-        default: all
- 
-concurrency:
-  group: flow-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  changes:
+  build:
     runs-on: ubuntu-latest
-    outputs:
-      course: ${{ steps.filter.outputs.course }}
-      student: ${{ steps.filter.outputs.student }}
-      frontend: ${{ steps.filter.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v7
-      - id: filter
-        uses: dorny/paths-filter@v4
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: login to docker hub
+        uses: docker/login-action@v3
         with:
-          filters: |
-            course: course-app/**
-            student: student-app/**
-            frontend: frontend-app/**
- 
-  course-app:
-    needs: changes
-    if: >-
-      needs.changes.outputs.course == 'true' ||
-      inputs.service == 'all' || inputs.service == 'course-app'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker build -t course-app:test ./course-app
-      - run: docker images
-  report:
-    needs: [course-app]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          echo "course-app:   ${{ needs.course-app.result }}"
-  
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}  
+      - name: Build and push docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./course-app
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_course:latest
+      - name: Build and push docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./student-app
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_student:latest
+      - name: Build and push docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend-app
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_frontend:latest                         

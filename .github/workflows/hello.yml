@@ -45,11 +45,10 @@ jobs:
       - run: docker build -t course-app:test ./course-app
       - run: docker images
   report:
-    needs: [course-app, student-app, frontend-app]
+    needs: [course-app]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - run: |
           echo "course-app:   ${{ needs.course-app.result }}"
-          echo "student-app:  ${{ needs.student-app.result }}"
-          echo "frontend-app: ${{ needs.frontend-app.result }}"
+  

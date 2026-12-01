@@ -15,4 +15,4 @@ jobs:
   show:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "${{ inputs.service }} dry=${{ inputs.dry_run }}"
+      - run: echo "${{ inputs.service }} dry_run=${{ inputs.dry_run }}"

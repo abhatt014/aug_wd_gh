@@ -1,5 +1,11 @@
-
+name: Triggers and flow
 on:
+  push:
+    branches: [main]
+    paths:
+      - "course-app/**"
+      - "student-app/**"
+      - "frontend-app/**"
   workflow_dispatch:
     inputs:
       service:
@@ -7,12 +13,43 @@ on:
         type: choice
         options: [all, course-app, student-app, frontend-app]
         default: all
-      dry_run:
-        type: boolean
-        default: true
  
+concurrency:
+  group: flow-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  show:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      course: ${{ steps.filter.outputs.course }}
+      student: ${{ steps.filter.outputs.student }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            course: course-app/**
+            student: student-app/**
+            frontend: frontend-app/**
+ 
+  course-app:
+    needs: changes
+    if: >-
+      needs.changes.outputs.course == 'true' ||
+      inputs.service == 'all' || inputs.service == 'course-app'
     runs-on: ubuntu-latest
     steps:
-      - run: echo "${{ inputs.service }} dry_run=${{ inputs.dry_run }}"
+      - uses: actions/checkout@v7
+      - run: docker build -t course-app:test ./course-app
+      - run: docker images
+  report:
+    needs: [course-app, student-app, frontend-app]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "course-app:   ${{ needs.course-app.result }}"
+          echo "student-app:  ${{ needs.student-app.result }}"
+          echo "frontend-app: ${{ needs.frontend-app.result }}"

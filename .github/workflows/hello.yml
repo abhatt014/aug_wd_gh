@@ -9,7 +9,7 @@ on:
         default: all
       dry_run:
         type: boolean
-        default: false
+        default: true
  
 jobs:
   show:

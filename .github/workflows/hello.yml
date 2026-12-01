@@ -1,23 +1,18 @@
-name: hello
+
 on:
-  push:
   workflow_dispatch:
+    inputs:
+      service:
+        description: Service to build
+        type: choice
+        options: [all, course-app, student-app, frontend-app]
+        default: all
+      dry_run:
+        type: boolean
+        default: false
+ 
 jobs:
-  hello:
+  show:
     runs-on: ubuntu-latest
     steps:
-      - name: Get the code
-        uses: actions/checkout@v7
- 
-      - name: Say hello
-        run: echo "Hello from GitHub Actions"
- 
-      - name: Show the three services
-        run: ls -d ./*/
- 
-      - name: Show run details
-        run: |
-          echo "Repository : ${{ github.repository }}"
-          echo "Branch     : ${{ github.ref_name }}"
-          echo "Event      : ${{ github.event_name }}"
-          echo "Runner OS  : ${{ runner.os }}"
+      - run: echo "${{ inputs.service }} dry=${{ inputs.dry_run }}"

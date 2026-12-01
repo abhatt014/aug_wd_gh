@@ -1,0 +1,23 @@
+name: hello
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+ 
+      - name: Say hello
+        run: echo "Hello from GitHub Actions"
+ 
+      - name: Show the three services
+        run: ls -d ./*/
+ 
+      - name: Show run details
+        run: |
+          echo "Repository : ${{ github.repository }}"
+          echo "Branch     : ${{ github.ref_name }}"
+          echo "Event      : ${{ github.event_name }}"
+          echo "Runner OS  : ${{ runner.os }}"

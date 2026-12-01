@@ -1,4 +1,4 @@
-#course-app service app which manages courses.
+#course-app service app which manages course
 from flask import Flask, request, jsonify
 import mysql.connector
 app = Flask(__name__)

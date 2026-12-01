@@ -20,19 +20,19 @@ jobs:
         with:
           context: ./course-app
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_course:latest
+          tags: ${{ secrets.DOCKERHUB_USER }}/aug_wd_micro_course:latest
       - name: Build and push docker image
         uses: docker/build-push-action@v5
         with:
           context: ./student-app
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_student:latest
+          tags: ${{ secrets.DOCKERHUB_USER }}/aug_wd_micro_student:latest
       - name: Build and push docker image
         uses: docker/build-push-action@v5
         with:
           context: ./frontend-app
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/aug_wd_micro_frontend:latest
+          tags: ${{ secrets.DOCKERHUB_USER }}/aug_wd_micro_frontend:latest
   deploy:
     runs-on: ubuntu-latest
     needs: build

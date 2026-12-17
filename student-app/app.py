@@ -1,3 +1,4 @@
+import os
 #student-app service app which manages students
 from flask import Flask, request, jsonify
 import mysql.connector
@@ -5,10 +6,10 @@ app = Flask(__name__)
 # Database configuration
 def get_db_connection():
     return mysql.connector.connect(
-        host='mysql_db',
-        user='appuser',
-        password='redhat',
-        database='schooldb'
+        host=os.environ.get("DB_HOST", "mysql_db"),
+        user=os.environ.get("DB_USER", "appuser"),
+        password=os.environ.get("DB_PASSWORD", "redhat"),
+        database=os.environ.get("DB_NAME", "schooldb")
     )
 @app.route('/students', methods=['GET', 'POST']) 
 def students():
